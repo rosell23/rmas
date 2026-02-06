@@ -1,0 +1,83 @@
+-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+rmas -- rosell's macro assembler
+=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+
+This is a very minimalist assembler written in C, with support for a tiny
+macro system.
+
+It's not meant to fulfill everyone's needs, but rather to just be a simple,
+enjoyable assembler for me and people who want to learn assembly; and that
+doesn't depend on heavy toolchains like gas, or have a rather complex syntax
+like nasm.
+
+rmas is a work-in-progress, and is not yet ready for use. For when it is,
+expect a lot of very important changes, and perhaps modern amd64 support.
+
+Basic syntax
+------------
+
+rmas' macro system is simple, but you can still make a lot of stuff with it, a good
+example are the `SUB` and `ENDSUB` macros, that allows you to define subroutines
+without having to set up the stack yourself:
+
+        ;SECTION .text
+        ;GLOBAL  main
+
+        mysub: ;SUB
+               MOV   $42, %RAX
+               RET
+        ;ENDSUB
+
+        main: ;SUB
+               CALL  :mysub
+        ;ENDSUB
+
+Macros start with a semicolon (as # is a comment in AT&T assembler syntax),
+and are defined with ;define <NAME>(<ARGS>) <BODY>. The <ARGS> are
+comma-separated parameters, and the <BODY> is the the replacement body.
+
+A new syntactical element is the colon (:), which refers to any label defined
+(this is to fulfill the AT&T syntax).
+
+AT&T syntax
+-----------
+
+The AT&T assember syntax is the default syntax for rmas (and the only one),
+and has a few differences from the Intel syntax:
+
+- Destination comes AFTER the value, not before
+- Comments start with a hash (#)
+- % specifies a register
+- $ specifies a constant
+
+Additionally rmas extends this with the :label syntax, which refers to the
+address of a label.
+
+Builtin macros
+--------------
+
+Quite a few macros are built-in, and are available for use in your code:
+
+- SECTION <name> => sets the current section
+- GLOBAL <name> => makes a symbol global
+- EXTERN <name> => gets the symbol at linktime, perhaps from another linked object
+- ALIGN <n> => aligns the current section to <n> bytes
+- SUB => starts a subroutine
+- ENDSUB => ends a subroutine
+- DEFINE <name>(<args>) <body> => defines a macro
+- GOSUB <name> => go to a subroutine and never return
+- ORG <addr> => sets the current address, often used in conjunction with BITS
+- BITS <bits> => sets the current bit count
+- SKIP <n> => synonym for DN 0 <n>
+- DB <n> => define a byte in the final object
+- DW <n> => define a word in the final object
+- DD <n> => define a doubleword in the final object
+- DQ <n> => define a quadword in the final object
+- DN <n> <v> => define <n> bytes of <v> in the final object
+
+License and author
+------------------
+
+Under the BSD-3-Clause license, as per the LICENSE file.
+
+Copyright (c) 2026 Mario Rosell, contact me at mario@mariorosell.es.
