@@ -1,0 +1,14 @@
+*.o
+*.tab.c
+rmas
+.DS_Store
+thumbs.db
+*~
+\#*#
+\#*
+*.swp
+*.swo
+*.bak
+.vscode
+.idea
+*.kate-swp

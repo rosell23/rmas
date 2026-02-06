@@ -1,0 +1,8 @@
+---
+Language: Cpp
+BasedOnStyle:  Chromium
+IndentWidth: 8
+TabWidth: 8
+UseTab: Always
+BreakBeforeBraces: Attach
+InsertNewlineAtEOF: true
