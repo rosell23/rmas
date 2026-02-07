@@ -1,5 +1,8 @@
 *.o
 *.tab.c
+*.tab.h
+*.yy.c
+*.yy.h
 rmas
 .DS_Store
 thumbs.db

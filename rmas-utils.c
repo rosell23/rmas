@@ -6,7 +6,7 @@
  *                                 Some utilities                             *
  *                                                                            *
  *                        Copyright (c) 2026 Mario Rosell                     *
- *                                                                           *
+ *                                                                            *
  *                         Under the BSD-3-Clause license                     *
  *                                                                            *
  ******************************************************************************/
@@ -29,7 +29,7 @@ void die(const char* fmt, ...) {
 }
 
 static void* xmalloc(size_t n) {
-	void* lp = calloc(n, 1); /* used alloc() to null out allocated memory */
+	void* lp = calloc(n, 1); /* used calloc() to null out allocated memory */
 	if (lp == NULL) {
 		die("allocation failure");
 		return NULL;
