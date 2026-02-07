@@ -28,8 +28,9 @@ void die(const char* fmt, ...) {
 	exit(1);
 }
 
-static void* xmalloc(size_t n) {
-	void* lp = calloc(n, 1); /* used calloc() to null out allocated memory */
+void* xmalloc(size_t n) {
+	void* lp =
+	    calloc(n, 1); /* used calloc() to null out allocated memory */
 	if (lp == NULL) {
 		die("allocation failure");
 		return NULL;

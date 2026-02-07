@@ -6,7 +6,7 @@
  *                                 Some utilities                             *
  *                                                                            *
  *                        Copyright (c) 2026 Mario Rosell                     *
- *                                                                           *
+ *                                                                            *
  *                         Under the BSD-3-Clause license                     *
  *                                                                            *
  ******************************************************************************/
@@ -15,7 +15,7 @@
 inline void die(const char*, ...);
 
 /* xmalloc() -- calloc(), with error checking powered by die() and exit() */
-static void* xmalloc(size_t);
+void* xmalloc(size_t);
 
 /*** MACROS ***/
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
