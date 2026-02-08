@@ -11,6 +11,25 @@
  *                                                                            *
  ******************************************************************************/
 
+/*
+ * NOTE: Do NOT try to understand parts related to x86 encoding.
+ *
+ * x86 encoding is strange and notoriously complex, x86 encoding
+ * has over 50 years of compatibility stacking on top of each other,
+ * from 16 bit CPUs to modern gaming CPUs.
+ *
+ * If you need to understand parts related to x86 encoding, you better
+ * off reading the Intel ``Software Developer Manual'' (SDM): Volume 2
+ * section 2.1; perhaps also Vol. 2 Appendix A if you need a reference
+ * for every single instruction (there are perhaps, thousands of them, by the way) 
+ *
+ * I have also left some comments before each structure, so you can understand
+ * a bit better what's going on.
+ */
+
+#include <stdbool.h>
+#include <stdint.h>
+
 /* Type of operand */
 enum opkind {
 	OPK_PTR,
@@ -24,26 +43,71 @@ struct op {
 	union {
 		void* pval;
 		int ival;
-		char* rval; /* I'm sorry */
+		char* regval; /* I'm sorry */
 	} v;
 };
 
-/* Classic linkedlist implementation */
-struct oplist {
-	struct op v;
-	struct oplist* n;
+/* OPcode Prefix */
+enum prefix {
+	OPCP_NONE = 0x00,
+	OPCP_SEG_CS = 0x2E, /* makes default segement CS */
+	OPCP_SEG_SS = 0x36, /* makes default segement SS */
+	OPCP_SEG_DS = 0x3E, /* this goes on for all OPCP_SEG_* variants */
+	OPCP_SEG_ES = 0x26,
+	OPCP_SEG_FS = 0x64,
+	OPCP_SEG_GS = 0x65,
+
+	OPCP_LOCK = 0xF0, /* locks the next instruction */
+	OPCP_REPE = 0xF2, /* repeat until CX=0 or ZF=0 */
+	OPCP_REPNE = 0xF0, /* repeat until CX=0 or ZF=1 */
+
+	OPCP_SIZEOVR_OPS = 0x66, /* overrides operand size */
+	OPCP_SIZEOVR_ADDR = 0x67, /* overrides address size */
 };
 
 /* Instruction */
 struct instr {
 	char* opcname;
-	struct oplist ops;
+	struct op ops[4];
 
 	bool processed;
 	struct {
 		char opcval;
-		char modrm;
 		char ops[4]; /* 4 operands is enough for every x86 instruction */
+		uint16_t p; /* prefix, up to four per instruction */
+
+		/*
+		 * The ModR/M byte.
+		 *
+		 * - mod: 2 bits
+		 * - reg: 3 bits
+		 * - rm:  3 bits
+		 *
+		 * Used for specifying how to address stuff.
+		 *
+		 * If rm == 100, then SIB byte is used.
+		 */
+		struct {
+			unsigned int mod:2;
+			unsigned int reg:3;
+			unsigned int rm:3;
+		} modrm;
+
+		/*
+		 * The Scale-Index-Byte (SIB).
+		 *
+		 * - scale: 2 bits
+		 * - index: 3 bits
+		 * - base:  3 bits
+		 *
+		 * Used for specifying the "advanced register arithmetic" used.
+		 */
+		struct {
+			unsigned int scale:2; /* scale factor */
+			unsigned int index:3; /* index register */
+			unsigned int base:3; /* base register */
+		} sib; /* NULLABLE (precondition: modrm.rm == 100), often
+		just not present at all. */
 	} procdata;
 };
 
@@ -51,12 +115,18 @@ struct instr {
 
 struct op op_imm(int);
 struct op op_reg(char*);
-
-/* oplist helpers */
-void oplist_append(struct oplist*, struct op);
-void oplist_free(struct oplist*);
+struct op op_ptr(void*);
 
 /* instruction helpers */
-struct instr* instr_new(const char*, struct oplist* ops)l
+struct instr* instr_new(const char*, struct op[4]);
 void instr_free(struct instr*);
 
+/* instruction processing (rmas-encode.c) */
+void instr_process(struct instr*);
+
+/*** Aliases ***/
+
+typedef struct op Op;
+typedef struct instr Instr;
+typedef enum opkind OpKind;
+typedef enum prefix Prefix;
