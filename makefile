@@ -14,28 +14,25 @@ CFILES := $(filter-out $(YACC_C) $(LEX_C),$(wildcard *.c)) \
 
 OFILES := $(CFILES:.c=.o)
 
-# Compile C files
+DEPFILES := $(CFILES:.c=.d)
+-include $(DEPFILES)
+
+# Compile C files with dependency generation
 %.o: %.c
 	@echo "==> CC    $< => $@"
-	$(Q)$(CC) $(CFLAGS) $(CPPFLAGS) -c $< -o $@
+	$(Q)$(CC) $(CFLAGS) $(CPPFLAGS) -MMD -MP -MF $(@:.o=.d) -c $< -o $@
 
-# Generate YACC output
+# Special dependencies for files that need generated headers
+rmas.o: rmas.c $(YACC_H)
+
 $(YACC_C) $(YACC_H): $(YACC_SRC)
 	@echo "==> YACC  $<"
-	$(Q)$(YACC) -d $<
+	$(Q)$(YACC) $(YFLAGS) $<
 
-# Generate LEX output
 $(LEX_C): $(LEX_SRC) $(YACC_H)
 	@echo "==> LEX   $<"
-	$(Q)$(LEX) -d $<
+	$(Q)$(LEX) $(LFLAGS) $<
 
-# Explicitly make lex.yy.o depend on lex.yy.c
-lex.yy.o: lex.yy.c y.tab.h
-
-# Explicitly make y.tab.o depend on y.tab.c and lex.yy.c
-y.tab.o: y.tab.c lex.yy.c
-
-# Link target
 $(TARG): $(OFILES)
 	@echo "==> Linking $(TARG)"
 	$(Q)$(LD) $(LDFLAGS) $(OFILES) -o $@ $(LIBS)
@@ -43,20 +40,24 @@ $(TARG): $(OFILES)
 all: $(TARG)
 
 clean:
-	rm -f $(OFILES) $(TARG) $(YACC_C) $(YACC_H) $(LEX_C)
+	rm -f $(OFILES) $(TARG) $(YACC_C) $(YACC_H) $(LEX_C) $(DEPFILES)
 
 re: clean all
 
 format:
 	clang-format -i *.c *.h
 
+test: $(TARG)
+	@echo "==> Running basic test..."
+	./$(TARG) --help || true
+
 PREFIX ?= /usr/local
 INSTNAME ?= rmas
 
-install:
+install: $(TARG)
 	install -m 755 $(TARG) $(PREFIX)/bin/$(INSTNAME)
 
 uninstall:
 	rm -f $(PREFIX)/bin/$(INSTNAME)
 
-.PHONY: all clean re install uninstall format
+.PHONY: all clean re install uninstall format test

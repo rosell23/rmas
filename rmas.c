@@ -24,6 +24,8 @@
 #include "rmas-utils.h"
 #include "y.tab.h" /* parser */
 
+AFile* curfile = (AFile*)NULL;
+
 /* Prototypes */
 
 int main(int, char**);

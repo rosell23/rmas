@@ -21,7 +21,7 @@
 
 /*
  * good thing this is c99 and we've got designated initializers,
- * else this would be, pretty sad
+ * else this would be, pretty unsufferable
 */
 
 Op op_imm(int v) { return (Op){ .kind = OPK_IMM, .v.ival = v }; }
@@ -32,6 +32,7 @@ Instr*
 instr_new(const char* name, Op ops[4]) {
     Instr* i = xmalloc(sizeof(Instr));
     i->opcname = strdup(name);
+    i->processed = false;
     memcpy(i->ops, ops, sizeof(i->ops));
     return i;
 }

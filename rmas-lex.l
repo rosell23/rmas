@@ -21,6 +21,8 @@ char *strdup(const char *s) {
 #endif
 %}
 
+%option yylineno
+
 ID	[A-Za-z_\.][A-Za-z0-9_\.!]*
 HEXNUM	(0[xX][0-9A-Fa-f]+)|([0-9A-Fa-f]+'h')
 DECNUM	[0-9]+

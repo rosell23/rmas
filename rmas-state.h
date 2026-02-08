@@ -11,9 +11,14 @@
  *                                                                            *
  ******************************************************************************/
 
+#ifndef RMAS_STATE_H
+#define RMAS_STATE_H
+
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+
+#include "rmas-ir.h"
 
 struct afile {
 	char* name;
@@ -23,4 +28,9 @@ struct afile {
 };
 
 typedef struct afile AFile;
-AFile* curfile = (AFile*)NULL;
+extern AFile* curfile;
+
+/* Function to get parsed instructions from parser */
+Instr** get_instruction_list(int* count);
+
+#endif

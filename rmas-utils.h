@@ -11,6 +11,13 @@
  *                                                                            *
  ******************************************************************************/
 
+/*
+ * Utilities, mostly QoLs and error handling stuff.
+*/
+
+#ifndef RMAS_UTILS_H
+#define RMAS_UTILS_H
+
 /* die() -- print a (formatted) error message */
 inline void die(const char*, ...);
 
@@ -23,3 +30,5 @@ void* xmalloc(size_t);
 #define ARRSIZE(arr) (sizeof(arr) / sizeof((arr)[0]))
 
 #define USED(x) ((void)(x))
+
+#endif

@@ -5,7 +5,7 @@ LD=$(CC)
 
 CFLAGS=-Wall -g -std=c99 -pedantic -Wall -Werror -Wno-unused -Wno-unused-function -Wno-unused-parameter
 YFLAGS=-d
-LFLAGS=	# NOTE: not to be confused with LDFLAGS
+LFLAGS=-s
 CPPFLAGS=-DVERSION='"v0.1dev"' -DVERSION_DATE='"6.2.2026"'
 LDFLAGS=# -static | shocking news: glibc doesn't like static linking :(
 

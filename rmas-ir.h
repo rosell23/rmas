@@ -27,6 +27,9 @@
  * a bit better what's going on.
  */
 
+#ifndef RMAS_IR_H
+#define RMAS_IR_H
+
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -65,50 +68,44 @@ enum prefix {
 	OPCP_SIZEOVR_ADDR = 0x67, /* overrides address size */
 };
 
+/* ModR/M byte structure */
+struct modrm {
+    unsigned int mod:2; /* addressing mode */
+    unsigned int reg:3; /* reg field (often opcode extension) */
+    unsigned int rm:3;  /* r/m field (register or memory) */
+};
+
+/* SIB byte structure (Scale-Index-Base) */
+struct sib {
+    unsigned int scale:2; /* scale factor for index */
+    unsigned int index:3; /* index register */
+    unsigned int base:3;  /* base register */
+};
+
 /* Instruction */
 struct instr {
-	char* opcname;
-	struct op ops[4];
+    char* opcname;      /* e.g., "mov", "add", "jmp" */
+    struct op ops[4];   /* up to 4 operands; most x86 instructions fit here */
 
-	bool processed;
-	struct {
-		char opcval;
-		char ops[4]; /* 4 operands is enough for every x86 instruction */
-		uint16_t p; /* prefix, up to four per instruction */
+    bool processed;     /* has this instruction been encoded yet? */
 
-		/*
-		 * The ModR/M byte.
-		 *
-		 * - mod: 2 bits
-		 * - reg: 3 bits
-		 * - rm:  3 bits
-		 *
-		 * Used for specifying how to address stuff.
-		 *
-		 * If rm == 100, then SIB byte is used.
-		 */
-		struct {
-			unsigned int mod:2;
-			unsigned int reg:3;
-			unsigned int rm:3;
-		} modrm;
+    struct {
+        uint8_t opcval_base;    /* base opcode byte (or first byte) */
+        uint8_t opcval_ext;     /* for /0, /1 opcode extensions in ModR/M reg field */
+        uint8_t opstypes[4];    /* expected type of each operand: OPK_REG, OPK_IMM, OPK_PTR */
+        uint8_t opsizes[4];     /* optional: size in bytes of each operand (8/16/32/64) */
+        uint16_t prefixes;      /* OR'd prefixes: segment overrides, operand size, etc. */
 
-		/*
-		 * The Scale-Index-Byte (SIB).
-		 *
-		 * - scale: 2 bits
-		 * - index: 3 bits
-		 * - base:  3 bits
-		 *
-		 * Used for specifying the "advanced register arithmetic" used.
-		 */
-		struct {
-			unsigned int scale:2; /* scale factor */
-			unsigned int index:3; /* index register */
-			unsigned int base:3; /* base register */
-		} sib; /* NULLABLE (precondition: modrm.rm == 100), often
-		just not present at all. */
-	} procdata;
+        struct modrm modrm;     /* ModR/M byte */
+        struct sib sib;         /* SIB byte (optional) */
+
+        /* Immediate value (if present) */
+        int64_t imm;   /* can store 8/16/32/64-bit immediate values */
+
+        /* Displacement for memory operands */
+        int32_t disp;  /* displacement offset if memory addressing is used */
+
+    } procdata;
 };
 
 /*** Functions ***/
@@ -130,3 +127,5 @@ typedef struct op Op;
 typedef struct instr Instr;
 typedef enum opkind OpKind;
 typedef enum prefix Prefix;
+
+#endif
