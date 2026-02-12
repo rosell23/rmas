@@ -17,12 +17,10 @@ OFILES := $(CFILES:.c=.o)
 DEPFILES := $(CFILES:.c=.d)
 -include $(DEPFILES)
 
-# Compile C files with dependency generation
 %.o: %.c
 	@echo "==> CC    $< => $@"
 	$(Q)$(CC) $(CFLAGS) $(CPPFLAGS) -MMD -MP -MF $(@:.o=.d) -c $< -o $@
 
-# Special dependencies for files that need generated headers
 rmas.o: rmas.c $(YACC_H)
 
 $(YACC_C) $(YACC_H): $(YACC_SRC)

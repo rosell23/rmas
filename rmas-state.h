@@ -20,6 +20,11 @@
 
 #include "rmas-ir.h"
 
+enum encoding {
+	ENC_ELF,
+	ENC_COFF,
+};
+
 struct afile {
 	char* name;
 	FILE* fp;
@@ -27,10 +32,19 @@ struct afile {
 	bool finished;
 };
 
-typedef struct afile AFile;
-extern AFile* curfile;
+struct ofile {
+	char* name;
+	FILE* fp;
+	enum encoding enc;
+};
 
-/* Function to get parsed instructions from parser */
-Instr** get_instruction_list(int* count);
+typedef struct afile AFile;
+typedef struct ofile OFile;
+
+extern AFile* curfile;
+extern OFile* curout;
+
+/* Get parsed instructions from parser */
+Instr** get_instrlist(int* count);
 
 #endif
